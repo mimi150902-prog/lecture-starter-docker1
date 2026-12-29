@@ -63,7 +63,7 @@ jobs:
             -out nginx/certs/localhost.crt \
             -subj "/CN=localhost"
 
-       - name: Validate Nginx configuration
+      - name: Validate Nginx configuration
         run: |
           docker compose run --rm --no-deps proxy nginx -t
   build:
@@ -96,7 +96,7 @@ jobs:
             backend
 
       - name: Build frontend image
-        run: |
+        run: |а
           docker build \
             -t frontend:${{ github.sha }} \
             -f frontend/deployment/Dockerfile \
