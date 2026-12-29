@@ -1,0 +1,94 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  COMPOSE_PROJECT_NAME: app_ci
+
+jobs:
+  lint-and-test:
+    name: Lint, Build and Infrastructure Checks
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Build backend
+        run: npm run build
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Lint frontend
+        run: npm run lint
+        working-directory: frontend
+
+      - name: Build frontend
+        run: npm run build
+        working-directory: frontend
+
+      - name: Validate Docker Compose
+        run: docker compose config -q
+
+      - name: Generate temporary SSL certificate
+        run: |
+          mkdir -p nginx/certs
+          openssl req -x509 -nodes -days 1 \
+            -newkey rsa:2048 \
+            -keyout nginx/certs/localhost.key \
+            -out nginx/certs/localhost.crt \
+            -subj "/CN=localhost"
+
+      -  name: Validate Nginx configuration
+            run: |
+              docker compose up -d --build
+              docker compose exec -T proxy nginx -t
+              docker compose down
+  build:
+    name: Build Docker Images
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: |
+          docker build \
+            -t backend:${{ github.sha }} \
+            -f backend/deployment/Dockerfile \
+            backend
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            -t frontend:${{ github.sha }} \
+            -f frontend/deployment/Dockerfile \
+            frontend
