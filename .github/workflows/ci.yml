@@ -96,7 +96,7 @@ jobs:
             backend
 
       - name: Build frontend image
-        run: |а
+        run: |
           docker build \
             -t frontend:${{ github.sha }} \
             -f frontend/deployment/Dockerfile \
