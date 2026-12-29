@@ -65,7 +65,7 @@ jobs:
 
       - name: Validate Nginx configuration
         run: |
-          docker compose run --rm --no-deps proxy nginx -t
+          docker compose run --rm proxy nginx -t
   build:
     name: Build Docker Images
     needs: lint-and-test
