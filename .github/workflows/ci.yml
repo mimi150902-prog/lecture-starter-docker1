@@ -70,6 +70,7 @@ jobs:
     name: Build Docker Images
     needs: lint-and-test
     runs-on: ubuntu-latest
+    environment: staging
 
     if: github.ref == 'refs/heads/main'
 
