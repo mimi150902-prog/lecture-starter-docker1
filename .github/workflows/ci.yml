@@ -79,6 +79,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Verify GitHub Actions secret
+        env:
+          CI_DEMO_SECRET: ${{ secrets.CI_DEMO_SECRET }}
+        run: |
+          if [ -n "$CI_DEMO_SECRET" ]; then
+            echo "GitHub Actions secret is configured"
+          else
+            echo "GitHub Actions secret is missing"
+            exit 1
+          fi
+
       - name: Build backend image
         run: |
           docker build \
