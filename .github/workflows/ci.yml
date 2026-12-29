@@ -64,10 +64,10 @@ jobs:
             -subj "/CN=localhost"
 
       -  name: Validate Nginx configuration
-            run: |
-              docker compose up -d --build
-              docker compose exec -T proxy nginx -t
-              docker compose down
+         run: |
+           docker compose up -d --build
+           docker compose exec -T proxy nginx -t
+           docker compose down
   build:
     name: Build Docker Images
     needs: lint-and-test
