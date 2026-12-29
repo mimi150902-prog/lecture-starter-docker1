@@ -63,11 +63,9 @@ jobs:
             -out nginx/certs/localhost.crt \
             -subj "/CN=localhost"
 
-      -  name: Validate Nginx configuration
-         run: |
-           docker compose up -d --build
-           docker compose exec -T proxy nginx -t
-           docker compose down
+       - name: Validate Nginx configuration
+        run: |
+          docker compose run --rm --no-deps proxy nginx -t
   build:
     name: Build Docker Images
     needs: lint-and-test
